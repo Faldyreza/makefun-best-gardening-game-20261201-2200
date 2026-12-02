@@ -285,11 +285,19 @@ $('btn-mute').addEventListener('click', () => {
 // Mode screenshot deterministik (?shot=1..4&seed=1): bekukan jam, terapkan state.
 const shotParam = Number(params.get('shot'));
 let shotReady = false;
+let shotFxBed = -1;
 if (shotParam >= 1 && shotParam <= 4) {
   const applied = applyShot(state, shotParam);
   if (applied && applied.fxBed >= 0) {
-    const r = bedRect(applied.fxBed);
+    shotFxBed = applied.fxBed;
+    const r = bedRect(shotFxBed);
     addSplash(fx, r.x + r.w / 2, r.y + 40);
+    // Tetesan siram harus MASIH terlihat saat screenshot diambil
+    // (tetesan sekali jalan hilang dalam <1 detik): segarkan terus.
+    setInterval(() => {
+      const rr = bedRect(shotFxBed);
+      addSplash(fx, rr.x + rr.w / 2, rr.y + 40);
+    }, 350);
   }
   if (state.ui === 'market') openMarket();
   if (state.ui === 'festival') showFestival();
