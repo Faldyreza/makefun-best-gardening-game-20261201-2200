@@ -5,7 +5,7 @@
 // TIDAK PERNAH dihapus, dipindah, atau diubah modenya. Yang dibersihkan
 // hanyalah ISI di dalamnya, satu entri demi satu entri. File disalin dengan
 // menulis byte baru (bukan menyalin mode file sumber yang read-only).
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -22,14 +22,16 @@ function clearInside(dir: string): void {
 }
 
 function copyTree(srcDir: string, dstDir: string): void {
-  mkdirSync(dstDir, { recursive: true, mode: 0o755 });
+  mkdirSync(dstDir, { recursive: true });
+  chmodSync(dstDir, 0o755); // mode eksplisit: umask proses tidak boleh mengubahnya
   for (const name of readdirSync(srcDir)) {
     const from = join(srcDir, name);
     const to = join(dstDir, name);
     if (statSync(from).isDirectory()) {
       copyTree(from, to);
     } else {
-      writeFileSync(to, readFileSync(from), { mode: 0o644 });
+      writeFileSync(to, readFileSync(from));
+      chmodSync(to, 0o644);
     }
   }
 }
@@ -44,4 +46,5 @@ const dossier = buildDossier(outDir, {
   game_max_files: 993,
   game_max_bytes: 50331648,
 });
-writeFileSync(join(outDir, 'dossier.json'), dossier, { mode: 0o644 });
+writeFileSync(join(outDir, 'dossier.json'), dossier);
+chmodSync(join(outDir, 'dossier.json'), 0o644);
