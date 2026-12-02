@@ -69,7 +69,7 @@ export function applyShot(G, n) {
     const col = 7 % 4;
     const row = Math.floor(7 / 4);
     const bx = 70 + col * 192 + 90;
-    const by = 110 + row * 144 + 30;
+    const by = 100 + row * 130 + 30;
     G.fx.drops = Array.from({ length: 8 }, (_, k) => ({
       x: bx - 24 + k * 7,
       y: by - 10,

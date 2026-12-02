@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KEBUN EMBUN — Dew Garden</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🌱</text></svg>">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 1280px; height: 720px; overflow: hidden; }
@@ -12,10 +13,11 @@
     background: #e8f3d8; color: #24301c;
   }
   header {
-    height: 64px; display: flex; align-items: center; gap: 12px;
-    padding: 0 14px; background: #2f7d4f; color: #fff;
+    height: 96px; display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 14px; background: #2f7d4f; color: #fff;
   }
-  header h1 { font-size: 20px; letter-spacing: 1px; white-space: nowrap; }
+  header .hrow { display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 19px; letter-spacing: 1px; white-space: nowrap; }
   header h1 small { font-size: 11px; font-weight: 400; opacity: 0.85; }
   .hud-chip {
     background: rgba(255,255,255,0.16); border-radius: 8px;
@@ -23,7 +25,7 @@
   }
   #cal-strip { display: flex; gap: 2px; align-items: center; }
   .calday {
-    width: 17px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 20px; display: inline-flex; align-items: center; justify-content: center;
     font-size: 10px; font-weight: 700; border-radius: 4px;
     background: var(--sc, #8fce6e); color: #12300e; opacity: 0.75;
   }
@@ -35,7 +37,7 @@
     font-weight: 700; font-size: 13px; padding: 7px 12px; cursor: pointer;
   }
   header button:disabled { opacity: 0.45; cursor: default; }
-  main { display: flex; gap: 10px; padding: 8px 10px; height: 656px; }
+  main { display: flex; gap: 10px; padding: 8px 10px; height: 624px; }
   #game-canvas {
     width: 880px; height: 600px; border-radius: 12px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.25); background: #bfe8ff;
@@ -95,20 +97,24 @@
 </head>
 <body>
 <header>
-  <h1>🌱 KEBUN EMBUN <small>· Dew Garden</small></h1>
-  <div id="cal-strip" title="Kalender 28 hari"></div>
-  <span class="hud-chip" id="day-label">Hari 1/28</span>
-  <span class="hud-chip" id="weather-label">☀ Cerah</span>
-  <span class="hud-chip" id="clock-label">06:00</span>
-  <span class="hud-chip" id="coins-label">🪙 40 koin</span>
-  <span class="hud-chip" id="can-label">💧 Gembor 10/10</span>
-  <span class="spacer"></span>
-  <button id="btn-speed" title="Percepat waktu (Spasi)">▶ ×1</button>
-  <button id="btn-well" title="Isi gembor di sumur (gratis)">💧 Isi Gembor</button>
-  <button id="btn-shop" title="Toko benih (B)">🛒 Toko</button>
-  <button id="btn-market" title="Pasar desa (J)">🏪 Pasar</button>
-  <button id="btn-help" title="Bantuan (H)">?</button>
-  <button id="btn-sleep" title="Akhiri hari (T)">😴 Tidur</button>
+  <div class="hrow">
+    <h1>🌱 KEBUN EMBUN <small>· Dew Garden</small></h1>
+    <div id="cal-strip" title="Kalender 28 hari"></div>
+    <span class="hud-chip" id="day-label">Hari 1/28</span>
+    <span class="hud-chip" id="weather-label">☀ Cerah</span>
+    <span class="hud-chip" id="clock-label">06:00</span>
+  </div>
+  <div class="hrow">
+    <span class="hud-chip" id="coins-label">🪙 40 koin</span>
+    <span class="hud-chip" id="can-label">💧 Gembor 10/10</span>
+    <span class="spacer"></span>
+    <button id="btn-speed" title="Percepat waktu (Spasi)">▶ ×1</button>
+    <button id="btn-well" title="Isi gembor di sumur (gratis)">💧 Isi Gembor</button>
+    <button id="btn-shop" title="Toko benih (B)">🛒 Toko</button>
+    <button id="btn-market" title="Pasar desa (J)">🏪 Pasar</button>
+    <button id="btn-help" title="Bantuan (H)">?</button>
+    <button id="btn-sleep" title="Akhiri hari (T)">😴 Tidur</button>
+  </div>
 </header>
 <main>
   <canvas id="game-canvas" width="880" height="600"></canvas>

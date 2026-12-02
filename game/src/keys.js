@@ -26,8 +26,8 @@ export function bindInput(G, els) {
     const rect = canvas.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * canvas.width;
     const y = ((e.clientY - rect.top) / rect.height) * canvas.height;
-    // Sumur: isi gembor.
-    if (x >= 48 && x <= 120 && y >= 486 && y <= 545) {
+    // Sumur: isi gembor (strip bawah kebun).
+    if (x >= 44 && x <= 124 && y >= 482 && y <= 552) {
       say(refillCan(G));
       sfx.water();
       return;
@@ -44,7 +44,7 @@ export function bindInput(G, els) {
       const col = i % 4;
       const row = Math.floor(i / 4);
       const bx = 70 + col * 192 + 90;
-      const by = 110 + row * 144 + 30;
+      const by = 100 + row * 130 + 30;
       G.fx.drops = Array.from({ length: 8 }, (_, k) => ({
         x: bx - 24 + k * 7,
         y: by - 10,

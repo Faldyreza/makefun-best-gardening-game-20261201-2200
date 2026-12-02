@@ -9,13 +9,13 @@ import { PLOT_COLS, PLOT_ROWS } from './plots.js';
 export const CANVAS_W = 880;
 export const CANVAS_H = 600;
 
-// Tata letak petak di kanvas.
+// Tata letak petak di kanvas (grid berakhir y=480; strip bawah y=490..590 untuk sumur + pekebun).
 const GRID_X = 70;
-const GRID_Y = 110;
+const GRID_Y = 100;
 const CELL_W = 180;
-const CELL_H = 130;
+const CELL_H = 120;
 const GAP_X = 12;
-const GAP_Y = 14;
+const GAP_Y = 10;
 
 /** Kotak petak ke-i di kanvas. */
 export function plotRect(i) {
@@ -79,11 +79,11 @@ function drawPlant(ctx, crop, stage, cx, baseY, wilted, glow) {
     ctx.fill();
   }
   if (s === 0) {
-    // Benih: tiga titik di tanah.
-    ctx.fillStyle = '#5b3a1e';
+    // Benih: tiga titik terang di tanah.
+    ctx.fillStyle = '#e8d5a3';
     for (const dx of [-14, 0, 14]) {
       ctx.beginPath();
-      ctx.arc(cx + dx, baseY - 4, 3.5, 0, Math.PI * 2);
+      ctx.arc(cx + dx, baseY - 4, 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
     return;
@@ -217,7 +217,7 @@ export function drawGarden(ctx, G, t) {
   }
   // Tanah kebun.
   ctx.fillStyle = season.ground;
-  roundRect(ctx, 40, 88, CANVAS_W - 80, 470, 18);
+  roundRect(ctx, 40, 80, CANVAS_W - 80, 500, 18);
   ctx.fill();
   // Pagar bila sudah dibeli.
   if (G.fence) {
@@ -234,27 +234,27 @@ export function drawGarden(ctx, G, t) {
       ctx.stroke();
     }
   }
-  // Sumur di sudut kiri bawah.
+  // Sumur di strip bawah kebun (di bawah grid, tidak tertutup petak).
   ctx.fillStyle = '#9c6644';
-  ctx.fillRect(52, 500, 64, 40);
+  ctx.fillRect(52, 512, 64, 36);
   ctx.fillStyle = '#5b8dbf';
   ctx.beginPath();
-  ctx.ellipse(84, 502, 32, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(84, 514, 32, 8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#7f4f24';
-  ctx.fillRect(48, 486, 8, 22);
-  ctx.fillRect(112, 486, 8, 22);
+  ctx.fillRect(48, 498, 8, 22);
+  ctx.fillRect(112, 498, 8, 22);
   ctx.fillStyle = '#b08968';
   ctx.beginPath();
-  ctx.moveTo(44, 488);
-  ctx.lineTo(124, 488);
-  ctx.lineTo(84, 470);
+  ctx.moveTo(44, 500);
+  ctx.lineTo(124, 500);
+  ctx.lineTo(84, 482);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#5b3a1e';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SUMUR (isi gembor)', 84, 556);
+  ctx.fillText('SUMUR (isi gembor)', 84, 566);
   // Petak-petak.
   for (let i = 0; i < PLOT_COLS * PLOT_ROWS; i++) {
     const p = G.plots[i];
@@ -331,13 +331,15 @@ export function drawGarden(ctx, G, t) {
       ctx.fillText('tanah lelah — kompos?', r.x + r.w - 8, r.y + r.h - 6);
     }
   }
-  // Pekebun berdiri di samping petak aktif (hover/terakhir diklik).
+  // Pekebun berdiri di strip bawah kebun, sejajar kolom petak aktif (tidak menutupi tanaman).
   const anchor = G.focusPlot >= 0 ? plotRect(G.focusPlot) : plotRect(5);
-  drawGardener(ctx, anchor.x - 34, anchor.y + anchor.h - 40, G.tool === 'can');
+  const gardenerX = anchor.x + anchor.w / 2;
+  const gardenerY = 545;
+  drawGardener(ctx, gardenerX, gardenerY, G.tool === 'can');
   ctx.fillStyle = 'rgba(0,0,0,0.65)';
   ctx.font = 'bold 11px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PEKEBUN', anchor.x - 34, anchor.y + anchor.h + 2);
+  ctx.fillText('PEKEBUN', gardenerX, gardenerY - 44);
   // Tetesan air (animasi siram).
   if (G.fx && G.fx.drops) {
     for (const d of G.fx.drops) {
@@ -375,5 +377,5 @@ export function drawGarden(ctx, G, t) {
   ctx.fillStyle = 'rgba(0,0,0,0.55)';
   ctx.font = 'bold 13px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`${weather.icon} ${weather.label} · ${season.name}`, 52, 108 - 8);
+  ctx.fillText(`${weather.icon} ${weather.label} · ${season.name}`, 52, GRID_Y - 6);
 }

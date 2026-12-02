@@ -1,7 +1,7 @@
 // boot.js — keadaan awal, jam permainan, tidur, festival, HUD, dan autoplay.
 // Satu-satunya modul yang menyentuh DOM; modul lain hanya mengubah state.
 
-import { newPlots, tickDay, healthyPlots, plantSeed, waterPlot, harvestPlot } from './plots.js';
+import { newPlots, tickDay, healthyPlots, plantSeed, waterPlot, harvestPlot, weedPlot, scarePlot, compostPlot } from './plots.js';
 import { spawnDaily } from './creatures.js';
 import { buySeed, sellHarvest, harvestValue, buyCompost, buyBigCan, buyFence } from './trade.js';
 import { CROPS, CROP_MAP, stageOf } from './plants.js';
@@ -286,6 +286,8 @@ function restockSeeds(G) {
       buySeed(G, c.id);
     }
   }
+  // Sediakan kompos bila koin longgar.
+  if (G.coins > 40 && (G.compost || 0) < 2) buyCompost(G);
 }
 
 /**
@@ -296,7 +298,17 @@ function restockSeeds(G) {
 export function autoplay(G, days) {
   const log = [];
   for (let d = 0; d < days && !G.over; d++) {
+    const before = G.coins; // koin di awal hari, sebelum belanja benih
+    const slept = G.day;
+    const sleptWeather = G.weather;
     restockSeeds(G);
+    // Bersihkan kebun dulu: cabut gulma, usir hama, pulihkan tanah lelah.
+    for (let i = 0; i < G.plots.length; i++) {
+      const p = G.plots[i];
+      if (p.weed) weedPlot(G, i);
+      if (p.pest) scarePlot(G, i);
+      if (!p.crop && p.fertility < 0.7 && (G.compost || 0) > 0) compostPlot(G, i);
+    }
     // Tanam di petak kosong.
     for (let i = 0; i < G.plots.length; i++) {
       const p = G.plots[i];
@@ -321,9 +333,6 @@ export function autoplay(G, days) {
     for (const c of CROPS) {
       if ((G.harvest[c.id] || 0) > 0) sellHarvest(G, c.id, true);
     }
-    const before = G.coins;
-    const slept = G.day;
-    const sleptWeather = G.weather;
     const res = advanceDay(G);
     if (res.sleptDay === FESTIVAL_DAY) {
       G.festival = scoreFestival(G);

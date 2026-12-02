@@ -65,8 +65,8 @@ export function clockLabel(minutes) {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
 
-/** Label kalender singkat: "Gugur · hari 3/7". */
+/** Label kalender singkat: "Gugur 3/7". */
 export function seasonLabel(day) {
   const s = SEASONS[seasonOf(day)];
-  return `${s.name} · hari ${dayInSeason(day)}/7`;
+  return `${s.short} ${dayInSeason(day)}/7`;
 }
