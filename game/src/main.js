@@ -48,6 +48,7 @@ export function createState() {
     dryStreak: 0,
     stats: { planted: 0, watered: 0, harvested: 0, earned: 0, sold: 0 },
     particles: [],
+    drops: null,
     message: '',
     messageT: 0,
     hoverBed: -1,
@@ -189,7 +190,8 @@ function onClick(x, y) {
     nextDay();
     return;
   }
-  if (state.modalClose && x >= state.modalClose.x && x <= state.modalClose.x + state.modalClose.w &&
+  const modalOpen = state.shopOpen || state.marketOpen || state.helpOpen;
+  if (modalOpen && state.modalClose && x >= state.modalClose.x && x <= state.modalClose.x + state.modalClose.w &&
     y >= state.modalClose.y && y <= state.modalClose.y + state.modalClose.h) {
     closeModals();
     return;
@@ -214,14 +216,14 @@ function onClick(x, y) {
   if (state.helpOpen) return;
   // Tombol bawah.
   if (y >= 652 && y <= 686) {
-    if (x >= 880 && x < 958) { toggleShop(); return; }
-    if (x >= 1010 && x < 1088) { toggleMarket(); return; }
-    if (x >= 1100 && x < 1178) { sleep(); return; }
-    if (x >= 1190 && x < 1268) { toggleSpeed(); return; }
+    if (x >= 850 && x < 954) { toggleShop(); return; }
+    if (x >= 964 && x < 1056) { toggleMarket(); return; }
+    if (x >= 1066 && x < 1154) { sleep(); return; }
+    if (x >= 1164 && x < 1268) { toggleSpeed(); return; }
   }
   // Sumur: isi gembor.
-  const dx = x - 905;
-  const dy = y - 128;
+  const dx = x - 915;
+  const dy = y - 560;
   if (dx * dx + dy * dy < 45 * 45) {
     say(refillCan(state));
     return;

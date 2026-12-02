@@ -1,6 +1,6 @@
 // render.js — semua gambar KEBUN EMBUN digambar prosedural di canvas 2D:
 // tanah, tanaman tiap tahap, pekebun memegang gembor, sumur, cuaca, HUD, modal.
-import { CROPS, CROP_KEYS, STAGE_NAMES } from './crops.js';
+import { CROPS, CROP_KEYS } from './crops.js';
 import { SEASONS, seasonIndexOf, dayInSeason, WEATHERS, formatHour, TOTAL_DAYS } from './seasons.js';
 import { BED_COLS, BED_ROWS } from './garden.js';
 import { toolName, toolHint } from './tools.js';
@@ -286,14 +286,15 @@ function drawBed(ctx, bed, i, state, t) {
   if (bed.crop) {
     const crop = CROPS[bed.crop];
     drawPlant(ctx, crop, bed.stage, r.cx, r.cy + 6, t);
-    // Label nama + tahap.
+    // Label nama + tahap (nama pendek supaya muat di petak).
+    const STAGE_SHORT = ['Benih', 'Kecambah', 'Muda', 'Berbunga', 'Panen', 'Layu'];
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    rr(ctx, r.x + 8, r.y + 8, 108, 20, 6);
+    rr(ctx, r.x + 8, r.y + 8, r.w - 16, 20, 6);
     ctx.fill();
     ctx.fillStyle = '#33511f';
-    ctx.font = 'bold 12px sans-serif';
+    ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(crop.name + ' · ' + STAGE_NAMES[bed.stage], r.x + 14, r.y + 22);
+    ctx.fillText(crop.name + ' · ' + STAGE_SHORT[bed.stage], r.x + 14, r.y + 22);
     // Bar kelembapan bawah petak.
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
     ctx.fillRect(r.x + 10, r.y + r.h - 12, r.w - 20, 5);
@@ -370,8 +371,9 @@ function drawBed(ctx, bed, i, state, t) {
 }
 
 function drawWell(ctx, state) {
-  const x = 905;
-  const y = 120;
+  // Sumur di ruang kosong kanan-bawah kebun (di bawah pekebun, di atas bar bawah).
+  const x = 915;
+  const y = 560;
   ctx.fillStyle = '#9a9a92';
   ctx.beginPath();
   ctx.arc(x, y + 22, 30, 0, Math.PI * 2);
@@ -398,10 +400,7 @@ function drawWell(ctx, state) {
   ctx.fillStyle = '#33511f';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('SUMUR', x, y + 62);
-  ctx.font = '11px sans-serif';
-  ctx.fillStyle = '#5a6a4a';
-  ctx.fillText('klik: isi gembor', x, y + 78);
+  ctx.fillText('SUMUR · klik: isi gembor', x, y + 56);
   if (state.hoverWell) {
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
@@ -658,22 +657,22 @@ function drawBottomBar(ctx, state) {
   ctx.fillText(hint, 16, 668);
   ctx.fillStyle = '#cfe8b8';
   ctx.font = '12px sans-serif';
-  ctx.fillText('Klik petak: tanam / siram / panen / usir hama  ·  Klik sumur: isi gembor  ·  1–6 benih · Q gembor · E kompos · B toko · J pasar · T tidur · Spasi ×2 · H bantuan · M suara', 16, 692);
-  // Tombol.
+  ctx.fillText('Klik petak: tanam / siram / panen / usir hama · Klik sumur: isi gembor · 1–6 benih · Q gembor · E kompos · B toko · J pasar · T tidur', 16, 692);
+  // Tombol (lebar cukup untuk teksnya).
   const buttons = [
-    { label: 'Toko Benih [B]', id: 'shop', x: 880 },
-    { label: 'Pasar [J]', id: 'market', x: 1010 },
-    { label: 'Tidur [T]', id: 'sleep', x: 1100 },
-    { label: state.speed === 2 ? '×1 [Spasi]' : '×2 [Spasi]', id: 'speed', x: 1190 },
+    { label: 'Toko Benih [B]', id: 'shop', x: 850, w: 104 },
+    { label: 'Pasar [J]', id: 'market', x: 964, w: 92 },
+    { label: 'Tidur [T]', id: 'sleep', x: 1066, w: 88 },
+    { label: state.speed === 2 ? '×1 [Spasi]' : '×2 [Spasi]', id: 'speed', x: 1164, w: 104 },
   ];
   for (const b of buttons) {
     ctx.fillStyle = '#f2c14e';
-    rr(ctx, b.x, 652, 78, 34, 8);
+    rr(ctx, b.x, 652, b.w, 34, 8);
     ctx.fill();
     ctx.fillStyle = '#4a3410';
-    ctx.font = 'bold 13px sans-serif';
+    ctx.font = 'bold 12px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(b.label, b.x + 39, 674);
+    ctx.fillText(b.label, b.x + b.w / 2, 674);
   }
   ctx.textAlign = 'left';
 }
@@ -712,24 +711,33 @@ function drawWeatherFx(ctx, state, t) {
       ctx.fill();
     }
   } else {
-    // Cerah: matahari.
+    // Cerah: matahari di celah antara kebun dan panel kanan.
     ctx.fillStyle = '#ffd94d';
     ctx.beginPath();
-    ctx.arc(1210, 100, 26, 0, Math.PI * 2);
+    ctx.arc(925, 135, 24, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#ffd94d';
     ctx.lineWidth = 3;
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + t * 0.1;
       ctx.beginPath();
-      ctx.moveTo(1210 + Math.cos(a) * 32, 100 + Math.sin(a) * 32);
-      ctx.lineTo(1210 + Math.cos(a) * 42, 100 + Math.sin(a) * 42);
+      ctx.moveTo(925 + Math.cos(a) * 30, 135 + Math.sin(a) * 30);
+      ctx.lineTo(925 + Math.cos(a) * 39, 135 + Math.sin(a) * 39);
       ctx.stroke();
     }
   }
 }
 
 function drawParticles(ctx, state, dt) {
+  // Tetesan statis mode screenshot (state.drops): tetap terlihat, bergoyang pelan.
+  if (state.drops) {
+    ctx.fillStyle = 'rgba(90,168,232,0.9)';
+    state.drops.forEach((d, i) => {
+      ctx.beginPath();
+      ctx.arc(d.x, d.y + Math.sin(Date.now() / 300 + i) * 2, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
   for (let i = state.particles.length - 1; i >= 0; i--) {
     const p = state.particles[i];
     p.life -= dt;

@@ -18,8 +18,8 @@ export function installInput(canvas, state, actions) {
     state.mouse = p;
     const bi = bedAt(p.x, p.y);
     state.hoverBed = bi;
-    const dx = p.x - 905;
-    const dy = p.y - 128;
+    const dx = p.x - 915;
+    const dy = p.y - 560;
     state.hoverWell = dx * dx + dy * dy < 45 * 45;
   });
 

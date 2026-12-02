@@ -38,6 +38,7 @@ function baseState(state, opts) {
   state.festival = null;
   state.message = opts.message || '';
   state.frozen = true; // waktu tidak berjalan selama screenshot
+  state.drops = null;
   for (const bed of state.beds) {
     bed.crop = null;
     bed.progress = 0;
@@ -92,11 +93,12 @@ export const SHOTS = {
     setBed(state, 11, 'selada', 3, 0.78, 70);
     state.beds[2].pest = 'ulat';
     state.wateringAnim = 1;
-    for (let i = 0; i < 8; i++) {
-      state.particles.push({
-        kind: 'drop', x: 300 + i * 12, y: 300 + i * 6, vy: 200, life: 0.5, max: 0.5,
-      });
-    }
+    // Tetesan air menetap di atas bed tomat berbunga (petak 0, tengah 146,156),
+    // di bawah label nama supaya tidak menutupinya.
+    state.drops = [
+      { x: 132, y: 126 }, { x: 150, y: 118 }, { x: 166, y: 130 },
+      { x: 140, y: 146 }, { x: 160, y: 150 }, { x: 150, y: 162 },
+    ];
   },
 
   // 3-market: musim gugur, labu besar siap panen, panel pasar terbuka.
