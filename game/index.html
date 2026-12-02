@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEBUN EMBUN — Gardening Game</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #2c4a22; font-family: Verdana, Geneva, sans-serif; }
+  #app { width: 1280px; height: 720px; margin: 0 auto; background: #f6efdd; color: #2c3a22; overflow: hidden; }
+  header { background: #3d6b2f; color: #fff; padding: 6px 12px 8px; }
+  .hrow { display: flex; gap: 8px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+  .chip { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);
+          border-radius: 14px; padding: 4px 10px; font-size: 13px; font-weight: bold; white-space: nowrap; }
+  .chip b { color: #ffe08a; }
+  .chip.sleep-now { background: #e8a13c; color: #3a2400; border-color: #ffd94a; }
+  button { cursor: pointer; border: 1px solid #2c4a22; border-radius: 8px; background: #fff8e6;
+           color: #2c4a22; font-weight: bold; font-size: 13px; padding: 5px 10px; }
+  button:hover { background: #ffe9a8; }
+  button.active { background: #ffd94a; border-color: #8a6a00; }
+  button.primary { background: #e8a13c; color: #fff; border-color: #8a5a00; }
+  button.primary:hover { background: #f2b45c; }
+  #mid { display: flex; }
+  #garden { display: block; width: 880px; height: 520px; background: #7fae56; }
+  #side { width: 400px; padding: 10px 12px; background: #efe6c8; overflow: hidden; }
+  #side h2 { font-size: 14px; margin: 4px 0 6px; color: #3d6b2f; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .seedbtn { flex: 1 1 30%; text-align: left; padding: 6px 8px; font-size: 12px; line-height: 1.35; }
+  .seedbtn small { display: block; font-weight: normal; color: #5a6b4a; }
+  .inv { font-size: 13px; line-height: 1.7; background: #fffdf4; border: 1px solid #cbb98a;
+         border-radius: 8px; padding: 6px 10px; margin-top: 4px; }
+  .inv b { color: #3d6b2f; }
+  #log { font-size: 12px; line-height: 1.6; color: #4a5a3a; margin-top: 6px; }
+  #log div { border-bottom: 1px dashed #cbb98a; padding: 2px 0; }
+  #overlay { position: absolute; left: 0; top: 0; width: 1280px; height: 720px;
+             background: rgba(20,30,15,0.55); display: none; align-items: center; justify-content: center; }
+  #overlay.show { display: flex; }
+  .panel { background: #fffdf4; border: 3px solid #3d6b2f; border-radius: 14px; padding: 20px 24px;
+           width: 560px; max-height: 620px; overflow: auto; }
+  .panel h2 { color: #3d6b2f; margin-bottom: 10px; font-size: 20px; }
+  .panel table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .panel td, .panel th { padding: 7px 6px; border-bottom: 1px solid #ddd2ae; text-align: left; }
+  .panel .big { font-size: 30px; color: #b0492f; font-weight: bold; text-align: center; margin: 8px 0; }
+  .panel p { font-size: 14px; line-height: 1.6; margin: 6px 0; }
+  .panel .actions { margin-top: 14px; text-align: right; }
+  .kbd { background: #eee; border: 1px solid #999; border-radius: 4px; padding: 0 5px; font-size: 12px; }
+  #wrap { position: relative; width: 1280px; margin: 0 auto; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div id="app">
+  <header>
+    <div class="hrow">
+      <span class="chip" id="chip-season">Musim Semi · Hari 1/28</span>
+      <span class="chip" id="chip-clock">🕕 06:00</span>
+      <span class="chip" id="chip-weather">☀ Cerah</span>
+      <span class="chip">🪙 Koin: <b id="chip-coins">40</b></span>
+      <span class="chip">🌱 Kompos: <b id="chip-compost">2</b></span>
+      <span class="chip">💧 Gembor: <b id="chip-can">10/10</b></span>
+      <span class="chip" id="chip-tool">Alat: Gembor (Q)</span>
+    </div>
+    <div class="hrow">
+      <button id="tool-can" class="active">💧 Gembor <span class="kbd">Q</span></button>
+      <button id="tool-hoe">⛏ Cangkul <span class="kbd">E</span></button>
+      <button id="tool-hand">✋ Tangan <span class="kbd">R</span></button>
+      <button id="btn-shop">🛒 Toko Benih <span class="kbd">B</span></button>
+      <button id="btn-market">🏪 Pasar <span class="kbd">J</span></button>
+      <button id="btn-speed">⏩ ×1 <span class="kbd">Spasi</span></button>
+      <button id="btn-sleep" class="primary">😴 Tidur <span class="kbd">T</span></button>
+      <button id="btn-help">❓ Bantuan <span class="kbd">H</span></button>
+      <button id="btn-mute">🔊 Suara <span class="kbd">M</span></button>
+    </div>
+  </header>
+  <div id="mid">
+    <canvas id="garden" width="880" height="520"></canvas>
+    <aside id="side">
+      <h2>🌱 Benih — klik untuk memilih (1–6)</h2>
+      <div class="row" id="seeds"></div>
+      <h2>🧺 Hasil Panen</h2>
+      <div class="inv" id="harvest">Belum ada panen.</div>
+      <h2>📋 Catatan kebun</h2>
+      <div id="log"><div>Selamat pagi! Tanam benih, siram, lalu tidur untuk hari berikutnya.</div></div>
+    </aside>
+  </div>
+</div>
+<div id="overlay"><div class="panel" id="panel"></div></div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
