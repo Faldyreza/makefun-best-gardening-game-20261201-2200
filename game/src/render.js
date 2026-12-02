@@ -487,10 +487,10 @@ function drawGardener(ctx, state, t) {
   ctx.fillStyle = '#33511f';
   ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('PEKEBUN', x, y + 66);
+  ctx.fillText('PEKEBUN', x, y + 74);
   ctx.font = '11px sans-serif';
   ctx.fillStyle = '#5a6a4a';
-  ctx.fillText('gembor di tangan', x, y + 80);
+  ctx.fillText('gembor di tangan', x, y + 88);
 }
 
 function drawTopBar(ctx, state) {
@@ -585,7 +585,7 @@ function drawSidePanel(ctx, state) {
   ctx.stroke();
   ctx.fillStyle = '#33511f';
   ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('🌱 Benih (1–6)', x + 14, y + 26);
+  ctx.fillText('Benih (1–6)', x + 14, y + 26);
   let yy = y + 46;
   for (const key of CROP_KEYS) {
     const crop = CROPS[key];
@@ -612,7 +612,7 @@ function drawSidePanel(ctx, state) {
   yy += 6;
   ctx.fillStyle = '#33511f';
   ctx.font = 'bold 15px sans-serif';
-  ctx.fillText('🧺 Panen (J = jual)', x + 14, yy);
+  ctx.fillText('Panen (J = jual)', x + 14, yy);
   yy += 20;
   for (const key of CROP_KEYS) {
     const crop = CROPS[key];
