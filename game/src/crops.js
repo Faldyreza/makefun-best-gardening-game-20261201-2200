@@ -3,9 +3,12 @@
 // Harga (terukur dari autoplay 28 hari v2, dipertahankan di v3):
 //   benih  selada 3, wortel 4, stroberi 5, tomat 6, bunga 7, labu 8
 //   jual   selada 8, wortel 12, stroberi 9, tomat 16, bunga 18, labu 25
-// Musim favorit: tanaman tumbuh 2x lebih cepat di musimnya, dan nyaris
-// berhenti di musim lawannya — jadi ada pilihan nyata tanam sekarang atau
-// menunggu musim yang tepat.
+// Musim favorit: tanaman tumbuh lebih cepat di musimnya (bonus +25%),
+// dan nyaris berhenti di musim lawannya — jadi ada pilihan nyata tanam
+// sekarang atau menunggu musim yang tepat. Bonus disetel dari hasil ukur
+// autoplay 28 hari v3: bonus 2x membuat koin menggelembung 2,5x dari
+// ekonomi terukur v2 (festival 640 vs 254), jadi bonus diturunkan ke 1,25x
+// supaya ekonomi tetap adil seperti v2.
 
 export const CROPS = [
   { id: 'selada',   name: 'Selada',         seed: 3, sell: 8,  days: 2, season: 0, color: '#7dc383', fruit: '#a8e6a1', regrow: false, note: 'cepat, murah' },

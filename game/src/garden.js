@@ -41,6 +41,7 @@ export function newGame(seed) {
     muted: false,
     frozen: false, // mode screenshot: jam berhenti
     log: [],
+    totalHarvested: 0,
     today: { planted: 0, watered: 0, harvested: 0, earned: 0, sold: 0 },
     festival: null, // { score, coins, harvestValue, healthy, bonus } saat hari 21 berakhir
     yearEnd: null, // ringkasan akhir hari 28
@@ -96,6 +97,7 @@ export function harvestBed(state, bedIndex) {
   const crop = cropById(bed.crop);
   if (stageOf(crop, bed.age) < 4 || bed.wilted) return null;
   state.harvest[bed.crop]++;
+  state.totalHarvested++;
   state.today.harvested++;
   if (crop.regrow && bed.left > 0) {
     bed.left--;
@@ -169,8 +171,11 @@ export function sleepDay(state, rng) {
       const watered = bed.wet >= 25;
       if (watered) {
         let gain = 1;
-        if (crop.season === season) gain = 2; // musim favorit: tumbuh 2x
-        if (Math.abs(crop.season - season) === 2) gain = 0; // musim lawan: berhenti
+        if (crop.season === season) gain = 1.25; // musim favorit: tumbuh lebih cepat
+        if (Math.abs(crop.season - season) === 2) gain = 0.5; // musim lawan: nyaris berhenti
+        // Kesuburan memengaruhi pertumbuhan (DESIGN: kesuburan turun tiap
+        // panen, pulih dengan kompos): tanah kurus = tumbuh lambat.
+        gain *= 0.4 + 0.6 * (bed.fert / 100);
         bed.age += gain;
         bed.dry = 0;
       } else {
@@ -223,7 +228,7 @@ export function sleepDay(state, rng) {
   if (state.day === TOTAL_DAYS) {
     state.yearEnd = {
       coins: state.coins,
-      harvested: Object.values(state.harvest).reduce((a, b) => a + b, 0),
+      harvested: state.totalHarvested,
       healthy: healthyBeds(state),
     };
   }
